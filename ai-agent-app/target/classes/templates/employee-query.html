@@ -1,0 +1,453 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>员工信息查询系统</title>
+  <!-- 引入 Vue.js -->
+  <script src="https://cdn.jsdelivr.net/npm/vue@2.6.14/dist/vue.js"></script>
+  <!-- 引入 axios -->
+  <script src="https://cdn.jsdelivr.net/npm/axios@0.21.1/dist/axios.min.js"></script>
+  <!-- 引入 Element UI 样式 -->
+  <link rel="stylesheet" href="https://unpkg.com/element-ui/lib/theme-chalk/index.css">
+  <!-- 引入 Element UI 组件库 -->
+  <script src="https://unpkg.com/element-ui/lib/index.js"></script>
+
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+    
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Roboto', 'Helvetica Neue', Arial, sans-serif;
+      background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+      min-height: 100vh;
+      padding: 20px;
+    }
+    
+    #app {
+      max-width: 1200px;
+      margin: 0 auto;
+      background: #ffffff;
+      border-radius: 20px;
+      box-shadow: 0 10px 40px rgba(0, 0, 0, 0.2);
+      overflow: hidden;
+    }
+    
+    .header {
+      background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+      color: #ffffff;
+      padding: 28px 32px;
+      text-align: center;
+    }
+    
+    .header h1 {
+      font-size: 24px;
+      font-weight: 600;
+      margin-bottom: 8px;
+    }
+    
+    .header p {
+      color: rgba(255, 255, 255, 0.9);
+      font-size: 14px;
+    }
+    
+    .filter-section {
+      padding: 24px 32px;
+      background: #f8f9fa;
+      border-bottom: 1px solid #e5e5e7;
+    }
+    
+    .filter-form {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 16px;
+      align-items: flex-end;
+    }
+    
+    .filter-item {
+      flex: 1;
+      min-width: 150px;
+    }
+    
+    .filter-item .el-form-item__label {
+      font-weight: 500;
+      color: #1d1d1f;
+    }
+    
+    .button-group {
+      display: flex;
+      gap: 12px;
+    }
+    
+    .table-section {
+      padding: 24px 32px;
+    }
+    
+    .employee-table {
+      width: 100%;
+      border-collapse: collapse;
+    }
+    
+    .employee-table th {
+      background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+      color: #ffffff;
+      padding: 14px 16px;
+      text-align: left;
+      font-weight: 600;
+      font-size: 14px;
+    }
+    
+    .employee-table td {
+      padding: 12px 16px;
+      border-bottom: 1px solid #e5e5e7;
+      font-size: 14px;
+      color: #1d1d1f;
+    }
+    
+    .employee-table tr:hover {
+      background: #f5f7fa;
+    }
+    
+    .pagination-section {
+      padding: 16px 32px;
+      background: #f8f9fa;
+      border-top: 1px solid #e5e5e7;
+      display: flex;
+      justify-content: center;
+    }
+    
+    .statistics-card {
+      margin: 24px 32px;
+      padding: 20px;
+      background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+      border-radius: 12px;
+      color: #ffffff;
+    }
+    
+    .statistics-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+      gap: 20px;
+    }
+    
+    .stat-item {
+      text-align: center;
+    }
+    
+    .stat-value {
+      font-size: 32px;
+      font-weight: 700;
+      margin-bottom: 8px;
+    }
+    
+    .stat-label {
+      font-size: 14px;
+      opacity: 0.9;
+    }
+    
+    .loading-container {
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      padding: 60px;
+    }
+    
+    .empty-container {
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      align-items: center;
+      padding: 60px;
+      color: #86868b;
+    }
+    
+    .empty-container i {
+      font-size: 64px;
+      margin-bottom: 16px;
+    }
+  </style>
+</head>
+<body>
+<div id="app">
+  <!-- 头部 -->
+  <div class="header">
+    <h1>员工信息查询系统</h1>
+    <p>快速查询、筛选和统计员工信息</p>
+  </div>
+  
+  <!-- 筛选区域 -->
+  <div class="filter-section">
+    <el-form :inline="true" class="filter-form">
+      <el-form-item label="部门">
+        <el-select v-model="filters.department" placeholder="全部部门" clearable style="width: 100%;">
+          <el-option v-for="dept in departments" :key="dept" :label="dept" :value="dept"></el-option>
+        </el-select>
+      </el-form-item>
+      
+      <el-form-item label="岗位">
+        <el-select v-model="filters.position" placeholder="全部岗位" clearable style="width: 100%;">
+          <el-option v-for="pos in positions" :key="pos" :label="pos" :value="pos"></el-option>
+        </el-select>
+      </el-form-item>
+      
+      <el-form-item label="最低薪资">
+        <el-input-number v-model="filters.minSalary" :min="0" :precision="2" placeholder="不限" style="width: 100%;"></el-input-number>
+      </el-form-item>
+      
+      <el-form-item label="最高薪资">
+        <el-input-number v-model="filters.maxSalary" :min="0" :precision="2" placeholder="不限" style="width: 100%;"></el-input-number>
+      </el-form-item>
+      
+      <el-form-item label="显示数量">
+        <el-select v-model="filters.limit" style="width: 100%;">
+          <el-option label="10 条" :value="10"></el-option>
+          <el-option label="20 条" :value="20"></el-option>
+          <el-option label="50 条" :value="50"></el-option>
+          <el-option label="100 条" :value="100"></el-option>
+        </el-select>
+      </el-form-item>
+      
+      <div class="button-group">
+        <el-button type="primary" @click="queryEmployees" :loading="loading">查询</el-button>
+        <el-button @click="resetFilters">重置</el-button>
+        <el-button type="success" @click="showStatistics">统计信息</el-button>
+      </div>
+    </el-form>
+  </div>
+  
+  <!-- 统计信息卡片 -->
+  <div v-if="showStats" class="statistics-card">
+    <div class="statistics-grid">
+      <div class="stat-item">
+        <div class="stat-value">{{ statistics.totalCount || 0 }}</div>
+        <div class="stat-label">员工总数</div>
+      </div>
+      <div class="stat-item">
+        <div class="stat-value">{{ formatCurrency(statistics.avgSalary) }}</div>
+        <div class="stat-label">平均薪资</div>
+      </div>
+      <div class="stat-item">
+        <div class="stat-value">{{ formatCurrency(statistics.maxSalary) }}</div>
+        <div class="stat-label">最高薪资</div>
+      </div>
+      <div class="stat-item">
+        <div class="stat-value">{{ formatCurrency(statistics.minSalary) }}</div>
+        <div class="stat-label">最低薪资</div>
+      </div>
+    </div>
+  </div>
+  
+  <!-- 表格区域 -->
+  <div class="table-section">
+    <div v-loading="loading">
+      <table v-if="employees.length > 0" class="employee-table">
+        <thead>
+          <tr>
+            <th>ID</th>
+            <th>姓名</th>
+            <th>部门</th>
+            <th>岗位</th>
+            <th>年龄</th>
+            <th>学历</th>
+            <th>入职日期</th>
+            <th>总薪资</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr v-for="emp in employees" :key="emp.id">
+            <td>{{ emp.id }}</td>
+            <td>{{ emp.name }}</td>
+            <td>{{ emp.department }}</td>
+            <td>{{ emp.position }}</td>
+            <td>{{ emp.age }}</td>
+            <td>{{ emp.education }}</td>
+            <td>{{ formatDate(emp.entry_date) }}</td>
+            <td>{{ formatCurrency(emp.total_salary) }}</td>
+          </tr>
+        </tbody>
+      </table>
+      
+      <div v-else-if="!loading" class="empty-container">
+        <i>📋</i>
+        <p>暂无数据，请点击查询按钮</p>
+      </div>
+      
+      <div v-else class="loading-container">
+        <p>正在加载数据...</p>
+      </div>
+    </div>
+  </div>
+  
+  <!-- 分页区域 -->
+  <div v-if="employees.length > 0" class="pagination-section">
+    <el-pagination
+      background
+      layout="total, prev, pager, next, jumper"
+      :total="total"
+      :page-size="filters.limit"
+      :current-page="currentPage"
+      @current-change="handlePageChange">
+    </el-pagination>
+  </div>
+</div>
+
+<script>
+  new Vue({
+    el: '#app',
+    data() {
+      return {
+        loading: false,
+        showStats: false,
+        employees: [],
+        departments: [],
+        positions: [],
+        statistics: {},
+        total: 0,
+        currentPage: 1,
+        filters: {
+          department: '',
+          position: '',
+          minSalary: null,
+          maxSalary: null,
+          limit: 20
+        }
+      }
+    },
+    created() {
+      this.loadDepartments();
+      this.loadPositions();
+      this.queryEmployees();
+    },
+    methods: {
+      // 查询员工信息
+      queryEmployees() {
+        this.loading = true;
+        this.showStats = false;
+        
+        const params = {
+          limit: this.filters.limit,
+          orderBy: 'id',
+          order: 'desc'
+        };
+        
+        if (this.filters.department) {
+          params.department = this.filters.department;
+        }
+        if (this.filters.position) {
+          params.position = this.filters.position;
+        }
+        if (this.filters.minSalary !== null) {
+          params.minSalary = this.filters.minSalary;
+        }
+        if (this.filters.maxSalary !== null) {
+          params.maxSalary = this.filters.maxSalary;
+        }
+        
+        axios.get('http://localhost:8080/api/database/employees', { params })
+          .then(response => {
+            this.loading = false;
+            if (response.data.code === 200) {
+              this.employees = response.data.data;
+              this.total = response.data.count;
+            } else {
+              this.$message.error(response.data.message || '查询失败');
+            }
+          })
+          .catch(error => {
+            this.loading = false;
+            console.error('查询失败:', error);
+            this.$message.error('查询失败，请检查网络连接');
+          });
+      },
+      
+      // 加载部门列表
+      loadDepartments() {
+        axios.get('http://localhost:8080/api/database/departments')
+          .then(response => {
+            if (response.data.code === 200) {
+              this.departments = response.data.data;
+            }
+          })
+          .catch(error => {
+            console.error('加载部门失败:', error);
+          });
+      },
+      
+      // 加载岗位列表
+      loadPositions() {
+        axios.get('http://localhost:8080/api/database/positions')
+          .then(response => {
+            if (response.data.code === 200) {
+              this.positions = response.data.data;
+            }
+          })
+          .catch(error => {
+            console.error('加载岗位失败:', error);
+          });
+      },
+      
+      // 显示统计信息
+      showStatistics() {
+        this.loading = true;
+        
+        axios.get('http://localhost:8080/api/database/employees/statistics')
+          .then(response => {
+            this.loading = false;
+            if (response.data.code === 200) {
+              this.statistics = response.data.data;
+              this.showStats = true;
+            } else {
+              this.$message.error(response.data.message || '统计失败');
+            }
+          })
+          .catch(error => {
+            this.loading = false;
+            console.error('统计失败:', error);
+            this.$message.error('统计失败，请检查网络连接');
+          });
+      },
+      
+      // 重置筛选条件
+      resetFilters() {
+        this.filters = {
+          department: '',
+          position: '',
+          minSalary: null,
+          maxSalary: null,
+          limit: 20
+        };
+        this.showStats = false;
+        this.queryEmployees();
+      },
+      
+      // 分页变化处理
+      handlePageChange(page) {
+        this.currentPage = page;
+        // 这里可以实现分页逻辑，当前版本使用简单的 limit 查询
+        this.queryEmployees();
+      },
+      
+      // 格式化日期
+      formatDate(dateStr) {
+        if (!dateStr) return '';
+        const date = new Date(dateStr);
+        return date.toLocaleDateString('zh-CN', {
+          year: 'numeric',
+          month: '2-digit',
+          day: '2-digit'
+        });
+      },
+      
+      // 格式化货币
+      formatCurrency(amount) {
+        if (amount === null || amount === undefined) return '0.00';
+        return '¥' + parseFloat(amount).toFixed(2);
+      }
+    }
+  });
+</script>
+</body>
+</html>

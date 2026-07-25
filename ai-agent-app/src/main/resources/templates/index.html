@@ -1,0 +1,127 @@
+<!DOCTYPE html>
+<html lang="zh-CN" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AI Agent - 智能对话</title>
+    <link rel="stylesheet" th:href="@{/css/style.css}">
+</head>
+<body>
+    <!-- 高级背景层 -->
+    <div class="aurora-bg"></div>
+    <div class="stars-container">
+        <div class="star"></div>
+        <div class="star"></div>
+        <div class="star"></div>
+        <div class="star"></div>
+        <div class="star"></div>
+        <div class="star"></div>
+        <div class="star"></div>
+        <div class="star"></div>
+        <div class="star"></div>
+        <div class="star"></div>
+        <div class="star"></div>
+        <div class="star"></div>
+    </div>
+    <div class="nebula-container">
+        <div class="nebula nebula-1"></div>
+        <div class="nebula nebula-2"></div>
+        <div class="nebula nebula-3"></div>
+    </div>
+    <div class="ocean-gradient"></div>
+    <div class="light-rays">
+        <div class="light-ray"></div>
+        <div class="light-ray"></div>
+        <div class="light-ray"></div>
+    </div>
+    <div class="particle-container">
+        <div class="particle"></div>
+        <div class="particle"></div>
+        <div class="particle"></div>
+        <div class="particle"></div>
+        <div class="particle"></div>
+        <div class="particle"></div>
+        <div class="particle"></div>
+        <div class="particle"></div>
+        <div class="particle"></div>
+        <div class="particle"></div>
+    </div>
+    <div class="app-container">
+        <header>
+            <div class="header-content">
+                <div class="header-left">
+                    <div class="avatar-wrapper">
+                        <div class="avatar" id="ai-avatar">🐙</div>
+                    </div>
+                    <h1>AI Agent</h1>
+                </div>
+                <div class="header-right">
+                    <button onclick="createNewSession()" class="new-chat-btn" title="开启新对话">
+                        <span class="new-chat-icon">➕</span>
+                        <span class="new-chat-text">新对话</span>
+                    </button>
+                    <div class="user-info">
+                        <span id="user-name"></span>
+                        <button onclick="logout()" class="logout-btn">退出</button>
+                    </div>
+                </div>
+            </div>
+        </header>
+        
+        <div id="history-sidebar" class="history-sidebar">
+            <div class="history-sidebar-header">
+                <h3>📜 对话历史</h3>
+            </div>
+            <div id="session-list" class="session-list">
+            </div>
+        </div>
+
+        <div id="chat-container">
+            <div id="quick-tools">
+                <div class="tools-title">
+                    <span class="tools-icon">📰</span>
+                    <span>快捷工具</span>
+                </div>
+                <div class="topic-buttons">
+                    <button onclick="sendTopic('热点新闻')" class="topic-btn">🔥 热点新闻</button>
+                    <button onclick="sendTopic('科技新闻')" class="topic-btn">💻 科技新闻</button>
+                    <button onclick="sendTopic('财经新闻')" class="topic-btn">💰 财经新闻</button>
+                    <button onclick="sendTopic('体育新闻')" class="topic-btn">⚽ 体育新闻</button>
+                    <button onclick="sendTopic('娱乐新闻')" class="topic-btn">🎬 娱乐新闻</button>
+                    <button onclick="sendTopic('健康新闻')" class="topic-btn">🏥 健康新闻</button>
+                </div>
+                
+                <div class="tools-title" style="margin-top: 20px;">
+                    <span class="tools-icon">👥</span>
+                    <span>员工信息查询</span>
+                </div>
+                <div class="topic-buttons">
+                    <button onclick="sendTopic('查询所有员工信息')" class="topic-btn">📋 全部员工</button>
+                    <button onclick="sendTopic('查询技术部员工')" class="topic-btn">💻 技术部</button>
+                    <button onclick="sendTopic('查询销售部员工')" class="topic-btn">📈 销售部</button>
+                    <button onclick="sendTopic('查询薪资最高的前 5 名员工')" class="topic-btn">💰 薪资排行</button>
+                    <button onclick="sendTopic('查询每个部门的员工数量')" class="topic-btn">📊 部门统计</button>
+                    <button onclick="sendTopic('查询员工的订单业绩')" class="topic-btn">📝 订单业绩</button>
+                </div>
+            </div>
+            <div id="chat-messages">
+                <div class="ai-message">
+                    您好！我是您的 AI 助手，有什么可以帮助您的吗？<br><br>
+                    💡 您可以点击下方的快捷按钮快速获取新闻资讯，也可以直接告诉我您感兴趣的话题哦！
+                </div>
+            </div>
+            <div id="loading" class="loading hidden">
+                <div class="spinner"></div>
+                <span>AI 正在思考中...</span>
+            </div>
+        </div>
+
+        <div class="input-container">
+            <input type="text" id="message-input" placeholder="输入您的问题..." autocomplete="off">
+            <button id="send-btn">发送</button>
+        </div>
+    </div>
+
+    <script th:src="@{/js/chat.js}"></script>
+</body>
+</html>
